@@ -36,3 +36,11 @@ typeCheckingMode = "strict"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+filterwarnings = [
+    # The platform issues short per-install signing secrets; PyJWT warns they are
+    # below RFC 7518's recommended 32 bytes for HS256. Verification still works
+    # (enforce_minimum_key_length defaults False) and must accept what the backend
+    # issues, so this is informational noise, not a defect. The conformance fixture
+    # uses one of these real secrets verbatim.
+    "ignore::jwt.warnings.InsecureKeyLengthWarning",
+]
