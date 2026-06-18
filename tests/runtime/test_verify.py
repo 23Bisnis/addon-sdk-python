@@ -52,3 +52,20 @@ def test_replay_raises_replay_error():
     with pytest.raises(ReplayError):
         verify_signature(secret=SECRET, body=BODY, signature=sig,
                          timestamp=TS, nonce=NONCE, store=store, now=NOW)
+
+
+def test_skew_at_boundary_passes():
+    # exactly MAX_SKEW_SECONDS (300) away must still pass
+    store = InMemoryNonceStore()
+    at_edge = lambda: 1700000000.0 + 300
+    verify_signature(secret=SECRET, body=BODY, signature=_good_sig(),
+                     timestamp=TS, nonce=NONCE, store=store, now=at_edge)
+
+
+def test_skew_just_past_boundary_raises():
+    # 301 away must fail
+    store = InMemoryNonceStore()
+    just_past = lambda: 1700000000.0 + 301
+    with pytest.raises(SkewError):
+        verify_signature(secret=SECRET, body=BODY, signature=_good_sig(),
+                         timestamp=TS, nonce=NONCE, store=store, now=just_past)

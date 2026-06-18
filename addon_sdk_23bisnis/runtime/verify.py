@@ -36,7 +36,7 @@ def verify_signature(
     if not _DIGITS.match(timestamp):
         raise SkewError("malformed timestamp")
     ts_int = int(timestamp)
-    if abs(int(now_fn()) - ts_int) > MAX_SKEW_SECONDS:
+    if abs(now_fn() - ts_int) > MAX_SKEW_SECONDS:
         raise SkewError()
 
     expected = sign_hmac(secret, shared_canonical(timestamp, nonce, body))
