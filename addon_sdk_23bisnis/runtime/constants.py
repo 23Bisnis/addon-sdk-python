@@ -1,4 +1,4 @@
-"""Frozen wire contracts shared with the Go backend (pkg/addons/signing).
+"""Frozen wire contracts shared with the platform's signing implementation.
 
 Changing these breaks every deployed addon.
 """

@@ -1,7 +1,7 @@
-"""HMAC-SHA256 signing, matching the Go backend's output format.
+"""HMAC-SHA256 signing, matching the platform's signing output format.
 
-Output form is "hmac_sha256=<lowercase-hex>" — identical to pkg/addons/signing.
-Comparison uses hmac.compare_digest for constant-time behavior.
+Output form is "hmac_sha256=<lowercase-hex>". Comparison uses
+hmac.compare_digest for constant-time behavior.
 """
 
 import hashlib
