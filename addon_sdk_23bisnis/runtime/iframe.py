@@ -27,7 +27,7 @@ class IframeContext:
 def verify_iframe_token(*, token: str, secret: str, addon_slug: str) -> IframeContext:
     """Verify the iframe context JWT. Raises on any validation failure."""
     try:
-        payload = pyjwt.decode(
+        payload = pyjwt.decode(  # type: ignore[reportUnknownMemberType]
             token,
             secret,
             algorithms=["HS256"],
