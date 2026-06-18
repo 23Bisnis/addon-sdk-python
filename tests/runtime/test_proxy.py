@@ -3,7 +3,7 @@ from addon_sdk_23bisnis.runtime.canonical import forward_canonical
 from addon_sdk_23bisnis.runtime.hmac_sign import sign_hmac
 from addon_sdk_23bisnis.runtime.nonce_store import InMemoryNonceStore
 from addon_sdk_23bisnis.runtime.proxy import verify_proxy_request, TrustedIdentity
-from addon_sdk_23bisnis.runtime.errors import SignatureError
+from addon_sdk_23bisnis.runtime.errors import SignatureError, SkewError
 
 SECRET = "install_secret"
 BODY = b'{"event":"x"}'
@@ -46,3 +46,10 @@ def test_tampered_identity_fails_signature():
     headers["X-Platform-Tenant-Id"] = "999"
     with pytest.raises(SignatureError):
         verify_proxy_request(secret=SECRET, body=BODY, headers=headers, store=store, now=NOW)
+
+
+def test_absent_signing_headers_raise_skew():
+    # With no signing headers at all, the empty-string timestamp fails the ^\d+$ guard
+    store = InMemoryNonceStore()
+    with pytest.raises(SkewError):
+        verify_proxy_request(secret=SECRET, body=BODY, headers={}, store=store, now=NOW)

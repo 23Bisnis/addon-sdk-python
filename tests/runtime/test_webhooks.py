@@ -58,3 +58,21 @@ def test_missing_signature_header_raises():
     store = InMemoryNonceStore()
     with pytest.raises(SignatureError):
         verify_webhook(secret=SECRET, raw_body=body, headers=h, store=store, now=NOW)
+
+
+def test_missing_timestamp_header_raises():
+    body = json.dumps(ENVELOPE).encode()
+    h = _headers(body)
+    del h["X-Platform-Timestamp"]
+    store = InMemoryNonceStore()
+    with pytest.raises(SignatureError):
+        verify_webhook(secret=SECRET, raw_body=body, headers=h, store=store, now=NOW)
+
+
+def test_missing_nonce_header_raises():
+    body = json.dumps(ENVELOPE).encode()
+    h = _headers(body)
+    del h["X-Platform-Nonce"]
+    store = InMemoryNonceStore()
+    with pytest.raises(SignatureError):
+        verify_webhook(secret=SECRET, raw_body=body, headers=h, store=store, now=NOW)
