@@ -22,6 +22,11 @@ Homepage = "https://github.com/23Bisnis/addon-sdk-python"
 [project.optional-dependencies]
 dev = [
     "openapi-python-client==0.21.7",
+    # openapi-python-client 0.21.7 pulls typer 0.12.5, which is incompatible with
+    # click >= 8.2 ("Secondary flag is not valid for non-boolean flag"). Pin click
+    # to the last 8.1.x so `openapi-python-client generate` runs. Without this, a
+    # fresh install grabs the latest click and the generator crashes on startup.
+    "click>=8.1,<8.2",
     "pytest>=8.0",
     "pyright>=1.1.380",
 ]
