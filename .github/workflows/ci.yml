@@ -1,0 +1,38 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Drift-check spec + fixtures against the canonical TS repo
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/23Bisnis/addon-sdk/main/specs/addons-v2.openapi.yaml -o /tmp/spec.yaml
+          curl -fsSL https://raw.githubusercontent.com/23Bisnis/addon-sdk/main/test/conformance/fixtures.json -o /tmp/fixtures.json
+          diff /tmp/spec.yaml specs/addons-v2.openapi.yaml
+          diff /tmp/fixtures.json tests/conformance/fixtures.json
+      - name: Regenerate client and assert no drift
+        run: |
+          rm -rf /tmp/aps-gen && mkdir -p /tmp/aps-gen
+          openapi-python-client generate \
+            --path specs/addons-v2.openapi.yaml \
+            --config openapi-python-client.config.yaml \
+            --output-path /tmp/aps-gen/out --overwrite
+          rm -rf /tmp/regen && cp -r /tmp/aps-gen/out/_generated /tmp/regen
+          diff -r -x __pycache__ /tmp/regen addon_sdk_23bisnis/generated
+      - name: Typecheck (runtime, strict)
+        run: pyright
+      - name: Test
+        run: pytest -v
